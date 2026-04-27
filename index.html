@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Números — Révise l'espagnol</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #e63946;
+    --accent2: #f4a261;
+    --text: #f0ede8;
+    --muted: #666;
+    --success: #2dc653;
+    --error: #e63946;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 20%, rgba(230,57,70,0.07) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 80%, rgba(244,162,97,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 12vw, 100px);
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* Range selector */
+  .range-section {
+    margin-bottom: 20px;
+  }
+
+  .range-section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .range-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .range-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 10px 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .range-btn.active {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(244,162,97,0.1);
+  }
+
+  .range-btn:hover:not(.active) {
+    border-color: #444;
+    color: var(--text);
+  }
+
+  /* Mode selector */
+  .mode-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px;
+  }
+
+  .mode-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .mode-btn:hover:not(.active) {
+    color: var(--text);
+    background: var(--border);
+  }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .stat-val.green { color: var(--success); }
+  .stat-val.red { color: var(--error); }
+  .stat-val.orange { color: var(--accent2); }
+
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Card */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .question-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .big-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 20vw, 140px);
+    line-height: 1;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #f0ede8, #aaa8a2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .range-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  /* Input */
+  .answer-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .answer-input {
+    flex: 1;
+    background: #1e1e1e;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    padding: 14px 18px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .answer-input:focus {
+    border-color: var(--accent);
+  }
+
+  .answer-input.correct {
+    border-color: var(--success);
+    background: rgba(45, 198, 83, 0.07);
+  }
+
+  .answer-input.wrong {
+    border-color: var(--error);
+    background: rgba(230, 57, 70, 0.07);
+    animation: shake 0.3s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .submit-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .submit-btn:hover {
+    background: #c1121f;
+    transform: translateY(-1px);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    min-height: 28px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+
+  .feedback.correct { color: var(--success); }
+  .feedback.wrong { color: var(--error); }
+
+  /* Next button */
+  .next-btn {
+    width: 100%;
+    background: none;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .next-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* Cheat sheet toggle */
+  .cheat-toggle {
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .cheat-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cheat-btn:hover { color: var(--text); }
+
+  /* Cheat sheet */
+  .cheat-sheet {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 16px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .cheat-sheet.visible { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cheat-sheet h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    margin-bottom: 16px;
+  }
+
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+
+  .cheat-item {
+    background: #1e1e1e;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cheat-num { color: var(--muted); }
+  .cheat-word { color: var(--text); font-weight: 600; }
+
+  /* QCM mode */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .choice-btn {
+    background: #1e1e1e;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.3;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(230,57,70,0.08);
+  }
+
+  .choice-btn.correct-choice {
+    border-color: var(--success);
+    background: rgba(45, 198, 83, 0.12);
+    color: var(--success);
+  }
+
+  .choice-btn.wrong-choice {
+    border-color: var(--error);
+    background: rgba(230, 57, 70, 0.1);
+    color: var(--error);
+    animation: shake 0.3s ease;
+  }
+
+  .choice-btn:disabled { cursor: default; }
+
+  /* Progress */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* Streak */
+  .streak {
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .streak.visible { opacity: 1; }
+
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo">NÚMEROS</div>
+    <div class="subtitle">Révise les nombres en espagnol · 1 → 1000</div>
+  </header>
+
+  <div class="mode-bar">
+    <button class="mode-btn active" onclick="setMode('write')">✏️ Écrire</button>
+    <button class="mode-btn" onclick="setMode('qcm')">🎯 QCM</button>
+    <button class="mode-btn" onclick="setMode('reverse')">🔄 Inverser</button>
+  </div>
+
+  <div class="range-section">
+    <div class="range-section-label">Choisir la plage de nombres</div>
+    <div class="range-grid">
+      <button class="range-btn active" onclick="setRange(1,9,this)">1 – 9<br><span style="font-size:10px;opacity:.6">unités</span></button>
+      <button class="range-btn" onclick="setRange(10,19,this)">10 – 19<br><span style="font-size:10px;opacity:.6">teens</span></button>
+      <button class="range-btn" onclick="setRange(20,29,this)">20 – 29<br><span style="font-size:10px;opacity:.6">veinte…</span></button>
+      <button class="range-btn" onclick="setRange(30,99,this)">30 – 99<br><span style="font-size:10px;opacity:.6">dizaines</span></button>
+      <button class="range-btn" onclick="setRange(100,199,this)">100 – 199<br><span style="font-size:10px;opacity:.6">ciento…</span></button>
+      <button class="range-btn" onclick="setRange(200,999,this)">200 – 999<br><span style="font-size:10px;opacity:.6">centaines</span></button>
+      <button class="range-btn" onclick="setRange(1000,1000,this)">1000<br><span style="font-size:10px;opacity:.6">mil</span></button>
+      <button class="range-btn" onclick="setRange(1,1000,this)">1 – 1000<br><span style="font-size:10px;opacity:.6">tout !</span></button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val green" id="score-correct">0</div>
+      <div class="stat-label">Bons</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val red" id="score-wrong">0</div>
+      <div class="stat-label">Faux</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val orange" id="score-streak">0</div>
+      <div class="stat-label">Série</div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="streak" id="streak-msg">🔥 SERIE DE 5 !</div>
+
+  <div class="quiz-card" id="quiz-card">
+    <div class="question-label" id="question-label">QUEL EST CE NOMBRE EN ESPAGNOL ?</div>
+    <div class="big-number" id="big-number">—</div>
+    <div class="range-hint" id="range-hint"></div>
+
+    <!-- Write mode -->
+    <div id="write-mode">
+      <div class="answer-row">
+        <input type="text" class="answer-input" id="answer-input" placeholder="En español..." autocomplete="off" spellcheck="false">
+        <button class="submit-btn" onclick="checkAnswer()">OK</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- QCM mode -->
+    <div id="qcm-mode" style="display:none">
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback-qcm"></div>
+    </div>
+  </div>
+
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display:none">Suivant →</button>
+
+  <div class="cheat-toggle">
+    <button class="cheat-btn" onclick="toggleCheat()">📖 Aide-mémoire</button>
+  </div>
+
+  <div class="cheat-sheet" id="cheat-sheet">
+    <h3>Les bases à connaître</h3>
+    <div class="cheat-grid" id="cheat-grid"></div>
+  </div>
+
+  <footer>Esc = passer · Entrée = valider</footer>
+</div>
+
+<script>
+// ==================== NUMBERS ENGINE ====================
+const NUMBERS = {};
+
+const ones = ['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
+  'diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve',
+  'veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+
+const tens = ['','diez','veinte','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+
+const hundreds = ['','ciento','doscientos','trescientos','cuatrocientos','quinientos',
+  'seiscientos','setecientos','ochocientos','novecientos'];
+
+function toSpanish(n) {
+  if (n === 100) return 'cien';
+  if (n === 1000) return 'mil';
+  
+  let result = '';
+  
+  if (n >= 1000) {
+    result += 'mil';
+    n -= 1000;
+    if (n > 0) result += ' ';
+  }
+  
+  if (n >= 100) {
+    result += hundreds[Math.floor(n / 100)];
+    n = n % 100;
+    if (n > 0) result += ' ';
+  }
+  
+  if (n >= 30) {
+    result += tens[Math.floor(n / 10)];
+    n = n % 10;
+    if (n > 0) result += ' y ' + ones[n];
+  } else if (n > 0) {
+    result += ones[n];
+  }
+  
+  return result.trim();
+}
+
+// Pre-generate all
+for (let i = 1; i <= 1000; i++) {
+  NUMBERS[i] = toSpanish(i);
+}
+
+// ==================== STATE ====================
+let currentNumber = 1;
+let correct = 0, wrong = 0, streak = 0;
+let mode = 'write'; // write | qcm | reverse
+let answered = false;
+let totalAsked = 0;
+let rangeMin = 1, rangeMax = 9;
+const MAX = 50;
+
+// ==================== UTILS ====================
+function normalize(str) {
+  return str.trim().toLowerCase()
+    .replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u').replace(/ü/g,'u')
+    .replace(/\s+/g,' ');
+}
+
+function randomNumber(exclude) {
+  if (rangeMin === rangeMax) return rangeMin;
+  let n;
+  do { n = Math.floor(Math.random() * (rangeMax - rangeMin + 1)) + rangeMin; } while (n === exclude);
+  return n;
+}
+
+function setRange(min, max, btn) {
+  rangeMin = min; rangeMax = max;
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  correct = 0; wrong = 0; streak = 0; totalAsked = 0;
+  updateStats();
+  nextQuestion();
+}
+
+// ==================== RENDER ====================
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['write','qcm','reverse'][i] === m);
+  });
+  nextQuestion();
+}
+
+function nextQuestion() {
+  answered = false;
+  currentNumber = randomNumber(currentNumber);
+  totalAsked++;
+
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback-qcm').textContent = '';
+
+  const bigNum = document.getElementById('big-number');
+  const label = document.getElementById('question-label');
+  const hint = document.getElementById('range-hint');
+
+  if (mode === 'reverse') {
+    // Show Spanish word → write the number
+    bigNum.style.fontSize = 'clamp(28px, 6vw, 48px)';
+    bigNum.textContent = NUMBERS[currentNumber];
+    label.textContent = 'QUEL EST CE NOMBRE EN CHIFFRES ?';
+    hint.textContent = '';
+  } else {
+    bigNum.style.fontSize = '';
+    bigNum.textContent = currentNumber;
+    label.textContent = mode === 'write' ? 'QUEL EST CE NOMBRE EN ESPAGNOL ?' : 'CHOISISSEZ LA BONNE TRADUCTION';
+    // Range hint
+    if (currentNumber <= 29) hint.textContent = 'Conseil: nombre de 1 à 29';
+    else if (currentNumber < 100) hint.textContent = 'Conseil: dizaines + y + unités (ex: treinta y dos)';
+    else if (currentNumber === 100) hint.textContent = 'Conseil: 100 tout seul = cien !';
+    else if (currentNumber < 1000) hint.textContent = 'Conseil: centaines + dizaines + unités';
+    else hint.textContent = '¡ mil !';
+  }
+
+  if (mode === 'qcm') {
+    document.getElementById('write-mode').style.display = 'none';
+    document.getElementById('qcm-mode').style.display = 'block';
+    renderChoices();
+  } else {
+    document.getElementById('write-mode').style.display = 'block';
+    document.getElementById('qcm-mode').style.display = 'none';
+    const inp = document.getElementById('answer-input');
+    inp.value = '';
+    inp.className = 'answer-input';
+    setTimeout(() => inp.focus(), 50);
+  }
+
+  updateProgress();
+}
+
+function renderChoices() {
+  const correct_ans = mode === 'reverse' ? String(currentNumber) : NUMBERS[currentNumber];
+  const decoys = new Set();
+  decoys.add(correct_ans);
+  let attempts = 0;
+  while (decoys.size < 4 && attempts < 200) {
+    attempts++;
+    const r = randomNumber(currentNumber);
+    decoys.add(mode === 'reverse' ? String(r) : NUMBERS[r]);
+  }
+  // If range too small, fill with numbers outside range
+  if (decoys.size < 4) {
+    let extra = 1;
+    while (decoys.size < 4) {
+      if (extra !== currentNumber) decoys.add(mode === 'reverse' ? String(extra) : NUMBERS[extra]);
+      extra++;
+    }
+  }
+  const options = [...decoys].sort(() => Math.random() - 0.5);
+  const container = document.getElementById('choices');
+  container.innerHTML = options.map(opt =>
+    `<button class="choice-btn" onclick="checkChoice(this, '${opt.replace(/'/g,"\\'")}', '${correct_ans.replace(/'/g,"\\'")}')">
+      ${opt}
+    </button>`
+  ).join('');
+}
+
+function checkChoice(btn, chosen, correctAns) {
+  if (answered) return;
+  answered = true;
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (chosen === correctAns) {
+    btn.classList.add('correct-choice');
+    document.getElementById('feedback-qcm').className = 'feedback correct';
+    document.getElementById('feedback-qcm').textContent = '✓ ¡ Correcto !';
+    correct++;
+    streak++;
+  } else {
+    btn.classList.add('wrong-choice');
+    // Highlight correct
+    allBtns.forEach(b => {
+      if (b.textContent.trim() === correctAns) b.classList.add('correct-choice');
+    });
+    document.getElementById('feedback-qcm').className = 'feedback wrong';
+    document.getElementById('feedback-qcm').textContent = `✗ Réponse : ${correctAns}`;
+    wrong++;
+    streak = 0;
+  }
+  updateStats();
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function checkAnswer() {
+  if (answered) { nextQuestion(); return; }
+  const inp = document.getElementById('answer-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  
+  answered = true;
+  const correctAns = mode === 'reverse' ? String(currentNumber) : NUMBERS[currentNumber];
+  const isCorrect = mode === 'reverse'
+    ? val === String(currentNumber)
+    : normalize(val) === normalize(correctAns);
+
+  const fb = document.getElementById('feedback');
+
+  if (isCorrect) {
+    inp.className = 'answer-input correct';
+    fb.className = 'feedback correct';
+    fb.textContent = '✓ ¡ Perfecto !';
+    correct++;
+    streak++;
+  } else {
+    inp.className = 'answer-input wrong';
+    fb.className = 'feedback wrong';
+    fb.textContent = `✗ Réponse : ${correctAns}`;
+    wrong++;
+    streak = 0;
+  }
+
+  updateStats();
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function updateStats() {
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-wrong').textContent = wrong;
+  document.getElementById('score-streak').textContent = streak;
+
+  const sm = document.getElementById('streak-msg');
+  if (streak > 0 && streak % 5 === 0) {
+    sm.textContent = `🔥 SÉRIE DE ${streak} !`;
+    sm.classList.add('visible');
+    setTimeout(() => sm.classList.remove('visible'), 2000);
+  }
+}
+
+function updateProgress() {
+  const pct = Math.min((totalAsked / MAX) * 100, 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ==================== CHEAT SHEET ====================
+const CHEAT = [
+  [1,'uno'],[2,'dos'],[3,'tres'],[4,'cuatro'],[5,'cinco'],[6,'seis'],[7,'siete'],[8,'ocho'],[9,'nueve'],
+  [10,'diez'],[11,'once'],[12,'doce'],[13,'trece'],[14,'catorce'],[15,'quince'],
+  [16,'dieciséis'],[17,'diecisiete'],[18,'dieciocho'],[19,'diecinueve'],
+  [20,'veinte'],[21,'veintiuno'],[22,'veintidós'],[30,'treinta'],[31,'treinta y uno'],
+  [40,'cuarenta'],[50,'cincuenta'],[60,'sesenta'],[70,'setenta'],[80,'ochenta'],[90,'noventa'],
+  [100,'cien'],[101,'ciento uno'],[200,'doscientos'],[300,'trescientos'],[400,'cuatrocientos'],
+  [500,'quinientos'],[600,'seiscientos'],[700,'setecientos'],[800,'ochocientos'],[900,'novecientos'],
+  [1000,'mil']
+];
+
+function buildCheat() {
+  const grid = document.getElementById('cheat-grid');
+  grid.innerHTML = CHEAT.map(([n, w]) =>
+    `<div class="cheat-item"><span class="cheat-num">${n}</span><span class="cheat-word">${w}</span></div>`
+  ).join('');
+}
+
+function toggleCheat() {
+  const cs = document.getElementById('cheat-sheet');
+  cs.classList.toggle('visible');
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (mode !== 'qcm') {
+      if (answered) nextQuestion();
+      else checkAnswer();
+    }
+  }
+  if (e.key === 'Escape') nextQuestion();
+});
+
+// ==================== INIT ====================
+buildCheat();
+nextQuestion();
+</script>
+</body>
+</html>
